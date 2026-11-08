@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWI Coffee — Our Journey (Since 1945)</title>
+<meta name="description" content="A scroll-driven 3D journey through the history of AWI Coffee, since 1945.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { 
+    --paper: #FDE3CF; 
+    --ink: #632713; 
+    --orange: #EC6426;
+    --gold: #F8A91F; 
+    --muted: #8C5848; 
+  }
+  * { box-sizing: border-box; }
+  html { background: #171b16; scroll-behavior: smooth; }
+  body { margin: 0; color: var(--paper); font-family: 'Plus Jakarta Sans', Arial, sans-serif; background: #171b16; }
+  
+  /* Top Nav Bar */
+  .top-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 100;
+    padding: 18px 6vw;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(23, 27, 22, 0.75);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(248, 169, 31, 0.15);
+  }
+  .brand-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--paper);
+    font-family: 'Fredoka', cursive, sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: 0.05em;
+  }
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    background: #EC6426;
+    color: #fff;
+    text-decoration: none;
+    font-family: 'Fredoka', cursive, sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    border-radius: 9999px;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(236, 100, 38, 0.3);
+  }
+  .back-btn:hover {
+    background: #D05219;
+    transform: translateY(-1px);
+  }
+
+  .intro { min-height: 100svh; display: grid; grid-template-columns: minmax(260px, .78fr) 1.22fr; align-items: center; gap: 4vw; padding: 10vw 7vw 8vw; position: relative; overflow: hidden; }
+  .intro:before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 70% 55%, #4b4935 0, transparent 50%), linear-gradient(110deg, #171b16, #27241d); z-index: 0; }
+  .intro-copy, .intro-art { position: relative; z-index: 1; }
+  .eyebrow { letter-spacing: .28em; text-transform: uppercase; font-size: 11px; color: var(--gold); font-weight: 700; }
+  h1 { font-family: 'Fredoka', Georgia, serif; font-weight: 600; font-size: clamp(54px, 8vw, 118px); line-height: .92; letter-spacing: -.03em; margin: 22px 0; color: #FDE3CF; }
+  h1 span { color: var(--orange); }
+  .intro p { max-width: 400px; color: #c9bdad; line-height: 1.7; font-size: 16px; }
+  .since { margin-top: 32px; font-family: 'Fredoka', Georgia, serif; font-size: 20px; color: var(--gold); font-weight: 600; }
+  .intro-art { height: min(68vh, 620px); min-height: 360px; border: 2px solid rgba(248, 169, 31, 0.25); border-radius: 16px; overflow: hidden; box-shadow: 0 35px 100px rgba(0,0,0,0.6); }
+  #heroCanvas { width: 100%; height: 100%; display: block; }
+  .scroll-cue { position: absolute; bottom: 28px; left: 7vw; color: #b9a995; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; }
+  .journey { position: relative; min-height: 900vh; }
+  .stage { position: sticky; top: 0; height: 100svh; min-height: 600px; overflow: hidden; background: linear-gradient(#252c22, #171b16); }
+  #journeyCanvas { width: 100%; height: 100%; display: block; }
+  .overlay { position: absolute; inset: 0; pointer-events: none; display: flex; align-items: center; justify-content: space-between; padding: 5vw 6vw; }
+  .overlay-left { width: min(320px, 32vw); align-self: flex-start; padding-top: 6vh; }
+  .overlay h2 { font-family: 'Fredoka', Georgia, serif; font-weight: 600; font-size: clamp(34px, 5vw, 64px); line-height: 1.0; margin: 12px 0; color: #FDE3CF; }
+  .overlay p { color: #d2c6b5; line-height: 1.55; max-width: 300px; font-size: 14px; }
+  .counter { position: absolute; right: 6vw; bottom: 5vh; font-family: 'Fredoka', Georgia, serif; font-size: 16px; letter-spacing: .15em; color: var(--gold); font-weight: 600; }
+  
+  /* Brand-themed Milestone Card */
+  .milestone-card { 
+    position: absolute; 
+    right: 6vw; 
+    top: 50%; 
+    transform: translateY(-50%); 
+    width: min(340px, 32vw); 
+    padding: 26px 28px; 
+    background: #FFF8F2; 
+    color: var(--ink); 
+    border: 3px solid var(--ink);
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 8px 0px 0px var(--ink); 
+    opacity: 0; 
+    transition: opacity .25s ease; 
+  }
+  .milestone-card small { color: var(--orange); text-transform: uppercase; letter-spacing: .2em; font-size: 11px; font-weight: 700; font-family: 'Plus Jakarta Sans', sans-serif; }
+  .milestone-card strong { display: block; font-family: 'Fredoka', cursive, serif; font-weight: 700; font-size: 54px; margin: 6px 0; color: var(--ink); line-height: 1; }
+  .milestone-card p { color: #632713; line-height: 1.55; margin: 0; font-size: 14px; font-weight: 500; }
+  
+  .progress { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: #ffffff22; }
+  .progress span { display: block; width: 0; height: 100%; background: var(--orange); }
+  
+  .end { min-height: 75vh; padding: 12vw 8vw; display: flex; flex-direction: column; justify-content: center; background: #FDE3CF; color: var(--ink); }
+  .end h2 { font-family: 'Fredoka', Georgia, serif; font-weight: 600; font-size: clamp(48px, 8vw, 104px); line-height: .95; letter-spacing: -.03em; margin: 18px 0; color: var(--ink); }
+  .end p { max-width: 620px; line-height: 1.7; color: #632713; font-size: 17px; font-weight: 500; }
+  .end .eyebrow { color: var(--orange); }
+  
+  footer { padding: 28px 8vw; background: #171b16; color: #9e9588; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; display: flex; justify-content: space-between; align-items: center; }
+  
+  @media(max-width: 760px) {
+    .intro { grid-template-columns: 1fr; padding: 24vw 7vw 14vw; gap: 28px; }
+    .intro-art { height: 48vh; min-height: 300px; }
+    .scroll-cue { bottom: 12px; }
+    .overlay { padding: 7vw 6vw; align-items: flex-start; }
+    .overlay-left { width: 52vw; padding-top: 4vh; }
+    .overlay p { font-size: 12px; }
+    .milestone-card { right: 6vw; top: auto; bottom: 11vh; transform: none; width: 88vw; padding: 20px; border-radius: 16px; }
+    .milestone-card strong { font-size: 42px; }
+    .milestone-card p { font-size: 13px; }
+    .counter { bottom: 4vh; right: 6vw; }
+    .stage { min-height: 560px; }
+  }
+  @media(prefers-reduced-motion: reduce) { html{ scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="top-nav">
+  <a href="/" class="brand-logo">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F8A91F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+      <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+      <line x1="6" y1="2" x2="6" y2="4"/>
+      <line x1="10" y1="2" x2="10" y2="4"/>
+      <line x1="14" y1="2" x2="14" y2="4"/>
+    </svg>
+    <span>AWI COFFEE</span>
+  </a>
+  <a href="/" class="back-btn">← Back to Store</a>
+</header>
+
+<section class="intro">
+  <div class="intro-copy">
+    <div class="eyebrow">AWI Coffee · Since 1945</div>
+    <h1>Our<br><span>Journey.</span></h1>
+    <p>From a small roastery in Binjai to Indonesian coffee travelling across the world. Scroll to follow the milestones that shaped our story.</p>
+    <div class="since">A story brewed over generations.</div>
+  </div>
+  <div class="intro-art"><canvas id="heroCanvas"></canvas></div>
+  <div class="scroll-cue">↓ Scroll to travel through time</div>
+</section>
+
+<section class="journey" id="journey">
+  <div class="stage">
+    <canvas id="journeyCanvas"></canvas>
+    <div class="overlay">
+      <div class="overlay-left">
+        <div class="eyebrow">AWI Coffee · The timeline</div>
+        <h2>One road.<br>Many milestones.</h2>
+        <p>Follow the cup as it travels through the moments that built our coffee story.</p>
+      </div>
+      <div class="milestone-card" id="milestoneCard">
+        <small id="milestoneLabel">The beginning</small>
+        <strong id="milestoneYear">1945</strong>
+        <p id="milestoneText">Jio Oen Jaw started the SOEN LIE HIN coffee roastery in Binjai.</p>
+      </div>
+      <div class="counter" id="counter">01 / 10</div>
+    </div>
+    <div class="progress"><span id="progressBar"></span></div>
+  </div>
+</section>
+
+<section class="end">
+  <div class="eyebrow">AWI Coffee · Since 1945</div>
+  <h2>Still brewing<br>what comes next.</h2>
+  <p>Our journey continues with every origin, every roast and every cup. Discover AWI Coffee and be part of the next chapter.</p>
+  <div style="margin-top: 32px;">
+    <a href="/" class="back-btn" style="padding: 12px 28px; font-size: 15px;">Shop Roasted Lots & Menu →</a>
+  </div>
+</section>
+
+<footer>
+  <span>AWI Coffee · Indonesian coffee heritage · Since 1945</span>
+  <span>Medan · Jakarta · Surabaya</span>
+</footer>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { gsap } from 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js';
+import { ScrollTrigger } from 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger.js';
+gsap.registerPlugin(ScrollTrigger);
+
+const milestones = [
+ {year:'1945', label:'The beginning', text:'Jio Oen Jaw started the SOEN LIE HIN coffee roastery in Binjai.'},
+ {year:'1970', label:'A new name', text:'The name SOEN LIE HIN was changed to UD Segar Harum.'},
+ {year:'2005', label:'A premium direction', text:'The company ventured into premium export-grade coffee.'},
+ {year:'2009', label:'Growing in Sumatra', text:'AWI opened a distribution centre in Medan.'},
+ {year:'2013', label:'First roasted coffee export', text:'AWI exported its roasted coffee for the first time to Singapore.'},
+ {year:'2015', label:'A new roasting standard', text:'AWI began roasting with PROBAT equipment.'},
+ {year:'2016', label:'Export-focused company', text:'PT Dua Harimau Sumatera (DHS) was incorporated, with a main focus on exporting Indonesian coffee.'},
+ {year:'2018', label:'Tokyo · SCAJ', text:'PT DHS participated in SCAJ 2018 in Tokyo.'},
+ {year:'2019', label:'Tokyo · SCAJ', text:'PT DHS participated in SCAJ 2019 in Tokyo.'},
+ {year:'2020', label:'Expanding distribution', text:'AWI opened a distribution centre in Jakarta.'}
+];
+
+function makeScene(canvas, isHero=false) {
+ const scene = new THREE.Scene();
+ scene.background = new THREE.Color(isHero ? 0x272b22 : 0x222920);
+ scene.fog = new THREE.Fog(0x222920, 20, 58);
+ const camera = new THREE.PerspectiveCamera(38, 1, .1, 150);
+ camera.position.set(0, isHero?13:17, isHero?20:24);
+ const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:false});
+ renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+ renderer.shadowMap.enabled = true;
+ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+ renderer.toneMapping = THREE.ACESFilmicToneMapping;
+ renderer.toneMappingExposure = 1.25;
+ scene.add(new THREE.HemisphereLight(0xFDE3CF, 0x293326, 2.2));
+ const sun = new THREE.DirectionalLight(0xF8A91F, 3.2);
+ sun.position.set(-12,22,12); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); scene.add(sun);
+ const fill = new THREE.DirectionalLight(0xb7c7a3, 1.1); fill.position.set(14,10,-12); scene.add(fill);
+
+ const ground = new THREE.Mesh(new THREE.PlaneGeometry(100,100), new THREE.MeshStandardMaterial({color:0x374533,roughness:1}));
+ ground.rotation.x=-Math.PI/2; ground.position.y=-.55; ground.receiveShadow=true; scene.add(ground);
+
+ // Low-poly rolling hills with brand earthy greens
+ for(let i=0;i<15;i++){
+   const geo=new THREE.SphereGeometry(1,12,8);
+   const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:[0x45543c,0x31422f,0x545d3e][i%3],roughness:1}));
+   m.scale.set(4+Math.random()*5,1.5+Math.random()*2,3+Math.random()*4);
+   m.position.set((Math.random()-.5)*48,-.9-Math.random()*1.3,-14-Math.random()*26);
+   m.castShadow=true; scene.add(m);
+ }
+ // Winding road as a broad ribbon following a Catmull-Rom curve
+ const points=[new THREE.Vector3(-17,0,-8),new THREE.Vector3(-12,0,-5),new THREE.Vector3(-7,0,1),new THREE.Vector3(-1,0,5),new THREE.Vector3(6,0,3),new THREE.Vector3(12,0,-2),new THREE.Vector3(15,0,-8),new THREE.Vector3(9,0,-13),new THREE.Vector3(1,0,-12),new THREE.Vector3(-7,0,-10)];
+ const curve=new THREE.CatmullRomCurve3(points);
+ const roadGeo=new THREE.TubeGeometry(curve,220,.82,8,false);
+ const road=new THREE.Mesh(roadGeo,new THREE.MeshStandardMaterial({color:0x2e2924,roughness:.95}));
+ road.position.y=.05; road.castShadow=true; road.receiveShadow=true; scene.add(road);
+ 
+ // Road centre dashed markers in brand Yellow #F8A91F
+ for(let i=0;i<100;i+=2){
+   const p=curve.getPoint(i/99); const tangent=curve.getTangent(i/99);
+   const dash=new THREE.Mesh(new THREE.BoxGeometry(.08,.035,.48),new THREE.MeshStandardMaterial({color:0xF8A91F,emissive:0xEC6426,emissiveIntensity:.4}));
+   dash.position.set(p.x,.89,p.z); dash.rotation.y=Math.atan2(tangent.x,tangent.z); scene.add(dash);
+ }
+ // Coffee trees and miniature shrubs
+ for(let i=0;i<115;i++){
+   const t=Math.random(), p=curve.getPoint(t), tangent=curve.getTangent(t);
+   const side=(Math.random()<.5?-1:1)*(2.4+Math.random()*7);
+   const x=p.x+tangent.z*side, z=p.z-tangent.x*side;
+   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.07,.12,.8,6),new THREE.MeshStandardMaterial({color:0x4d2e18}));
+   trunk.position.set(x,.05,z); trunk.castShadow=true; scene.add(trunk);
+   const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.45+Math.random()*.5,1),new THREE.MeshStandardMaterial({color:[0x2d442a,0x3e5531,0x536139][i%3],roughness:1}));
+   crown.position.set(x,.65,z); crown.castShadow=true; scene.add(crown);
+   if(i%4===0) {
+     const berry=new THREE.Mesh(new THREE.SphereGeometry(.10,8,6),new THREE.MeshStandardMaterial({color:0xEC6426,roughness:.55}));
+     berry.position.set(x+.2, .8, z+.18); scene.add(berry);
+   }
+ }
+ // Tiny roastery buildings
+ function building(x,z,scale=1){
+   const base=new THREE.Mesh(new THREE.BoxGeometry(2.4*scale,1.45*scale,1.8*scale),new THREE.MeshStandardMaterial({color:0xFDE3CF,roughness:1}));
+   base.position.set(x,.18*scale,z); base.castShadow=true; base.receiveShadow=true; scene.add(base);
+   const roof=new THREE.Mesh(new THREE.ConeGeometry(1.8*scale,.9*scale,4),new THREE.MeshStandardMaterial({color:0x632713,roughness:1}));
+   roof.position.set(x,1.35*scale,z); roof.rotation.y=Math.PI/4; roof.scale.z=.75; roof.castShadow=true; scene.add(roof);
+   const door=new THREE.Mesh(new THREE.BoxGeometry(.38*scale,.8*scale,.05),new THREE.MeshStandardMaterial({color:0xEC6426}));
+   door.position.set(x,.0,z+(.93*scale)); scene.add(door);
+ }
+ building(-13,-4,1.1); building(8,-10,.8); building(12,2,.7);
+ 
+ // PROBAT-inspired roaster silhouette
+ const roaster=new THREE.Group();
+ const drum=new THREE.Mesh(new THREE.CylinderGeometry(.62,.62,.9,20),new THREE.MeshStandardMaterial({color:0x232624,metalness:.7,roughness:.3}));
+ drum.rotation.z=Math.PI/2; drum.position.y=1.15; roaster.add(drum);
+ const chimney=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,1.2,10),new THREE.MeshStandardMaterial({color:0x1b1e1d,metalness:.75,roughness:.3}));
+ chimney.position.set(.1,2.05,0); roaster.add(chimney); roaster.position.set(2,.1,-8); scene.add(roaster);
+
+ // Milestone signposts arranged beside the road
+ const signs=[];
+ milestones.forEach((m,i)=>{
+   const t=i/(milestones.length-1), p=curve.getPoint(t), tan=curve.getTangent(t);
+   const side=i%2===0?1:-1, x=p.x+tan.z*side*1.7, z=p.z-tan.x*side*1.7;
+   const group=new THREE.Group();
+   const pole=new THREE.Mesh(new THREE.CylinderGeometry(.045,.06,1.3,8),new THREE.MeshStandardMaterial({color:0xF8A91F,metalness:.35,roughness:.55}));
+   pole.position.y=.65; group.add(pole);
+   const plaque=new THREE.Mesh(new THREE.BoxGeometry(1.55,.8,.12),new THREE.MeshStandardMaterial({color:0xFFF8F2,roughness:.75,emissive:0x000000}));
+   plaque.position.y=1.45; plaque.castShadow=true; group.add(plaque);
+   const textureCanvas=document.createElement('canvas'); textureCanvas.width=512; textureCanvas.height=256;
+   const ctx=textureCanvas.getContext('2d');
+   ctx.fillStyle='#FFF8F2';ctx.fillRect(0,0,512,256);
+   ctx.fillStyle='#632713';ctx.font='bold 94px sans-serif';ctx.textAlign='center';ctx.fillText(m.year,256,115);
+   ctx.font='bold 28px sans-serif';ctx.fillStyle='#EC6426';ctx.fillText(m.label.toUpperCase().slice(0,24),256,177);
+   const tex=new THREE.CanvasTexture(textureCanvas);
+   const face=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.75),new THREE.MeshBasicMaterial({map:tex}));
+   face.position.set(0,1.45,.071); group.add(face);
+   group.position.set(x,0,z); scene.add(group);
+   signs.push({group,plaque,face,point:p});
+ });
+ 
+ // Coffee cup vehicle in brand Cream & Orange
+ const cup=new THREE.Group();
+ const cupMat=new THREE.MeshStandardMaterial({color:0xFDE3CF,roughness:.25});
+ const body=new THREE.Mesh(new THREE.CylinderGeometry(.47,.34,.75,32,1,false),cupMat);
+ body.position.y=.82; body.castShadow=true; cup.add(body);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(.44,.055,10,32),new THREE.MeshStandardMaterial({color:0xFFF8F2,roughness:.2}));
+ rim.rotation.x=Math.PI/2; rim.position.y=1.2; cup.add(rim);
+ const coffee=new THREE.Mesh(new THREE.CircleGeometry(.39,32),new THREE.MeshStandardMaterial({color:0x632713,roughness:.25}));
+ coffee.rotation.x=-Math.PI/2; coffee.position.y=1.19; cup.add(coffee);
+ const handle=new THREE.Mesh(new THREE.TorusGeometry(.27,.075,12,24),cupMat);
+ handle.position.set(.48,.88,0); handle.rotation.y=Math.PI/2; cup.add(handle);
+ 
+ // AWI lettering on cup front
+ const labelCanvas=document.createElement('canvas');labelCanvas.width=512;labelCanvas.height=256;
+ const lctx=labelCanvas.getContext('2d');lctx.clearRect(0,0,512,256);lctx.fillStyle='#632713';lctx.font='bold 100px sans-serif';lctx.textAlign='center';lctx.fillText('AWI',256,130);lctx.font='bold 32px sans-serif';lctx.fillStyle='#EC6426';lctx.fillText('COFFEE',256,176);
+ const labelTex=new THREE.CanvasTexture(labelCanvas);
+ const label=new THREE.Mesh(new THREE.PlaneGeometry(.62,.31),new THREE.MeshBasicMaterial({map:labelTex,transparent:true}));
+ label.position.set(0,.87,.35); cup.add(label);
+ const wheels=[];
+ for(const x of [-.28,.28]) for(const z of [-.25,.25]){
+   const w=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.09,16),new THREE.MeshStandardMaterial({color:0x1b1816,roughness:.9}));
+   w.rotation.z=Math.PI/2; w.position.set(x,.16,z); cup.add(w); wheels.push(w);
+ }
+ cup.position.copy(curve.getPoint(0)); cup.position.y=.05; scene.add(cup);
+
+ function resize(){
+   const w=canvas.clientWidth,h=canvas.clientHeight;
+   renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
+ }
+ const ro=new ResizeObserver(resize); ro.observe(canvas); resize();
+ function render(){
+   renderer.render(scene,camera);
+   requestAnimationFrame(render);
+ }
+ render();
+ return {scene,camera,renderer,curve,cup,signs,resize};
+}
+
+const hero=makeScene(document.getElementById('heroCanvas'),true);
+hero.camera.position.set(0,13,23); hero.camera.lookAt(0,0,-3);
+const world=makeScene(document.getElementById('journeyCanvas'));
+world.camera.position.set(0,19,27); world.camera.lookAt(0,0,-5);
+
+const card=document.getElementById('milestoneCard');
+const yearEl=document.getElementById('milestoneYear');
+const labelEl=document.getElementById('milestoneLabel');
+const textEl=document.getElementById('milestoneText');
+const counter=document.getElementById('counter');
+const progressBar=document.getElementById('progressBar');
+let current=-1;
+
+function updateJourney(progress){
+ const p=THREE.MathUtils.clamp(progress,0,1);
+ const index=Math.min(milestones.length-1,Math.floor(p*(milestones.length-0.0001)));
+ const pathPoint=world.curve.getPoint(p);
+ const tangent=world.curve.getTangent(p);
+ world.cup.position.set(pathPoint.x,.05,pathPoint.z);
+ world.cup.rotation.y=Math.atan2(tangent.x,tangent.z);
+ world.cup.position.y=.06+Math.sin(p*Math.PI*20)*.025;
+ world.camera.position.x=THREE.MathUtils.lerp(world.camera.position.x,pathPoint.x*.24,.035);
+ world.camera.position.z=THREE.MathUtils.lerp(world.camera.position.z,25+pathPoint.z*.12,.035);
+ world.camera.lookAt(pathPoint.x*.12,0,-5);
+ world.signs.forEach((s,i)=>{
+   const active=i<=index;
+   s.plaque.material.emissive.setHex(active?0xEC6426:0x000000);
+   s.plaque.material.emissiveIntensity=active?.4:0;
+   s.group.scale.setScalar(i===index?1.15:1);
+ });
+ if(index!==current){
+   current=index;
+   const m=milestones[index];
+   yearEl.textContent=m.year;labelEl.textContent=m.label;textEl.textContent=m.text;
+   counter.textContent=String(index+1).padStart(2,'0')+' / '+String(milestones.length).padStart(2,'0');
+   gsap.fromTo(card,{autoAlpha:0,y:18},{autoAlpha:1,y:0,duration:.35,ease:'power2.out'});
+ }
+ progressBar.style.width=(p*100)+'%';
+}
+
+gsap.to({progress:0},{progress:1,ease:'none',onUpdate:function(){updateJourney(this.targets()[0].progress)},scrollTrigger:{
+ trigger:'#journey',start:'top top',end:'bottom bottom',scrub:1
+}});
+updateJourney(0);
+
+window.addEventListener('resize',()=>ScrollTrigger.refresh());
+</script>
+</body>
+</html>
